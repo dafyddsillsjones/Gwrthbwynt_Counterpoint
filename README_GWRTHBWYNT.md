@@ -1,4 +1,4 @@
-# Gwrthbwynt / Counterpoint — v0.5
+# Gwrthbwynt / Counterpoint — v0.6
 
 ## Gosod / Install
 
@@ -13,9 +13,9 @@ Type a composer and work (e.g. `Tchaikovsky Symphony 4`, `Mozart Symphony 40`), 
 
 ## Recordiadau / Recordings
 
-Existing editorial programmes retain their curated links. When a recording is missing, use the work's recording selector to open a public YouTube search and paste a complete video URL or ID. The queue becomes available when every work has a recording. Check that each video is the full intended work and that playback is permitted. Choices last for the current page session. No videos or audio files are hosted here.
+Existing editorial programmes retain their curated links. New catalogue matches are assigned automatically. The no-key generator prioritises documented companion works that already have recordings; when the anchor is not in the recording catalogue, it remains unresolved. The expanded catalogue includes both explicitly identified Petrushka editions, Romeo and Juliet, Mozart 40, Mahler 1 and Shostakovich 5 and 7. Video descriptions and credits were researched; actual playback and regional availability have not been independently tested. When a recording is missing, use the work's recording selector to open a public YouTube search and paste a complete video URL or ID. The queue becomes available when every work has a recording. Check that each video is the full intended work and that playback is permitted. Choices last for the current page session. No videos or audio files are hosted here.
 
-Optional in-site YouTube search: obtain a YouTube Data API v3 key in Google Cloud Console (https://console.cloud.google.com/apis/library/youtube.googleapis.com). Restrict the key to your website's HTTPS referrer and to the YouTube Data API v3. Enter it in the recording dialog; it is not saved or committed. Do not add a key to this repository. The site's core features need no key, no paid API, and no server. Google API search is subject to Google quotas; do not enable paid services for this prototype. API search results require user confirmation, and embedding can still be restricted by YouTube or rightsholders. Queue links depend on YouTube's current behaviour.
+Optional in-site YouTube search: obtain a YouTube Data API v3 key in Google Cloud Console (https://console.cloud.google.com/apis/library/youtube.googleapis.com). Restrict the key to your website's HTTPS referrer and to the YouTube Data API v3. Enter it via Recording search beside the work input. It stays in memory for this page session and is not saved or committed. On generation, missing recordings are looked up automatically, and conservative title, duration and embeddability checks are applied. Automatically selected search results are explicitly labelled unverified; uncertain matches remain unresolved. No key is needed for public YouTube links or the local catalogue. Do not add a key to this repository. The site's core features need no key, no paid API, and no server. Google API search is subject to Google quotas; do not enable paid services for this prototype. API search results require user confirmation, and embedding can still be restricted by YouTube or rightsholders. Queue links depend on YouTube's current behaviour.
 
 ## Ffynhonnell / Source
 
