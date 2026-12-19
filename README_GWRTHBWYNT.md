@@ -1,4 +1,4 @@
-# Gwrthbwynt / Counterpoint — v0.6
+# Gwrthbwynt / Counterpoint — v0.7
 
 ## Gosod / Install
 
@@ -24,3 +24,10 @@ Optional in-site YouTube search: obtain a YouTube Data API v3 key in Google Clou
 ## Cymraeg
 
 Copïa'r holl ffeiliau i wraidd y repository. Mae'r rhyngwyneb, rheolau a nodiadau curadurol yn ddwyieithog; cedwir teitlau gwreiddiol data'r archif. Nid oes angen talu na chreu allwedd API i gynhyrchu rhaglenni neu chwilio ar YouTube drwy ddolen.
+
+
+## Save a named YouTube playlist (v0.7)
+
+The Listen page now has separate controls for a single work, the full concert, a temporary YouTube queue, and saving a named playlist. The in-site player sends one video ID at a time and stops rather than silently advancing on a reported YouTube error. Continuous playback requires the YouTube IFrame API and may be affected by browser policies.
+
+Save YouTube playlist opens a dialog with an editable title, privacy (private by default), and an explicit Google authorization button. The app uses the public OAuth client ID configured for this site, and the YouTube scope needed to create playlists. The authorized channel name is displayed. Verify it is Gwrthbwynt before confirming creation. The app creates a playlist and inserts the videos in programme order. Partial failures are reported with the link to the partial playlist; the app does not automatically repeat a write. No client secret or token is stored, and authorization is session-limited. OAuth is configured for the project owner's test account; other users can continue using the ordinary listening features without authorization. The implementation was tested with simulated service responses, but live OAuth, playlist creation and playback must still be verified on GitHub Pages.
