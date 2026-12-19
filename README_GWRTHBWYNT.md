@@ -1,0 +1,26 @@
+# Gwrthbwynt / Counterpoint — v0.5
+
+## Gosod / Install
+
+1. Unzip and copy **all the files** into the root of the existing `Gwrthbwynt_Counterpoint` repository, replacing the older `index.html`.
+2. Review the changes in GitHub Desktop, commit, and push when ready.
+3. If not already configured: GitHub → Settings → Pages → Deploy from a branch → `main` → `/ (root)`.
+4. Open the Pages HTTPS URL. Locally opening `index.html` also supports archive searching, but YouTube embedding requires a web origin; use the external YouTube links instead when opening a local file.
+
+## Creu rhaglen / Generate a concert
+
+Type a composer and work (e.g. `Tchaikovsky Symphony 4`, `Mozart Symphony 40`), select the exact match from the suggestions, and generate. Three original proposals use documented historical co-programming as a starting point, add a woman composer's work and place the anchor work last. Fallback proposals are labelled if appropriate archival companions cannot be found. The algorithm uses metadata and explicit curatorial heuristics, not AI, score analysis or music audio analysis. It can only identify works in its current archive; suggestions need human review. Geographical variety is encouraged with the known country tags, not guaranteed globally.
+
+## Recordiadau / Recordings
+
+Existing editorial programmes retain their curated links. When a recording is missing, use the work's recording selector to open a public YouTube search and paste a complete video URL or ID. The queue becomes available when every work has a recording. Check that each video is the full intended work and that playback is permitted. Choices last for the current page session. No videos or audio files are hosted here.
+
+Optional in-site YouTube search: obtain a YouTube Data API v3 key in Google Cloud Console (https://console.cloud.google.com/apis/library/youtube.googleapis.com). Restrict the key to your website's HTTPS referrer and to the YouTube Data API v3. Enter it in the recording dialog; it is not saved or committed. Do not add a key to this repository. The site's core features need no key, no paid API, and no server. Google API search is subject to Google quotas; do not enable paid services for this prototype. API search results require user confirmation, and embedding can still be restricted by YouTube or rightsholders. Queue links depend on YouTube's current behaviour.
+
+## Ffynhonnell / Source
+
+`nyphil-index.js` and `nyphil-index.json` are equivalent compact transformations of the New York Philharmonic Performance History dataset, https://github.com/nyphilarchive/PerformanceHistory (CC0). The snapshot contains 15,047 programmes with work records and 13,461 distinct indexed work IDs. Programme co-occurrence counts are not counts of individual performances. The dataset is not a worldwide archive; wider archives and orchestra diversity are future development. Historic programmes are evidence, not templates to copy.
+
+## Cymraeg
+
+Copïa'r holl ffeiliau i wraidd y repository. Mae'r rhyngwyneb, rheolau a nodiadau curadurol yn ddwyieithog; cedwir teitlau gwreiddiol data'r archif. Nid oes angen talu na chreu allwedd API i gynhyrchu rhaglenni neu chwilio ar YouTube drwy ddolen.
