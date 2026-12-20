@@ -1,4 +1,4 @@
-# Gwrthbwynt / Counterpoint — v0.7
+# Gwrthbwynt / Counterpoint — v0.9
 
 ## Gosod / Install
 
@@ -26,8 +26,15 @@ Optional in-site YouTube search: obtain a YouTube Data API v3 key in Google Clou
 Copïa'r holl ffeiliau i wraidd y repository. Mae'r rhyngwyneb, rheolau a nodiadau curadurol yn ddwyieithog; cedwir teitlau gwreiddiol data'r archif. Nid oes angen talu na chreu allwedd API i gynhyrchu rhaglenni neu chwilio ar YouTube drwy ddolen.
 
 
-## Save a named YouTube playlist (v0.7)
+## Save a named YouTube playlist (v0.8)
 
 The Listen page now has separate controls for a single work, the full concert, a temporary YouTube queue, and saving a named playlist. The in-site player sends one video ID at a time and stops rather than silently advancing on a reported YouTube error. Continuous playback requires the YouTube IFrame API and may be affected by browser policies.
 
 Save YouTube playlist opens a dialog with an editable title, privacy (private by default), and an explicit Google authorization button. The app uses the public OAuth client ID configured for this site, and the YouTube scope needed to create playlists. The authorized channel name is displayed. Verify it is Gwrthbwynt before confirming creation. The app creates a playlist and inserts the videos in programme order. Partial failures are reported with the link to the partial playlist; the app does not automatically repeat a write. No client secret or token is stored, and authorization is session-limited. OAuth is configured for the project owner's test account; other users can continue using the ordinary listening features without authorization. The implementation was tested with simulated service responses, but live OAuth, playlist creation and playback must still be verified on GitHub Pages.
+
+
+## Playlist verification (v0.8)
+The save dialog previews every video (including individual movements). It inserts with explicit playlist positions and reads the created playlist back from YouTube to verify the count, IDs and order. If the playlist is an exact prefix of the programme, the user can add the missing tail to the same playlist after rechecking its contents; otherwise inspect the playlist manually. No automatic duplicate playlist is created. API errors are shown and verification can be repeated. Live testing is still required.
+
+## v0.9 — simplified save and home
+The logo is the Home button and returns to the initial programme view without reloading or losing the session authorization or selected recordings. The playlist dialog offers one create action, requesting authorization only when needed. It verifies the selected channel against the configured channel ID / handle before any write. Privacy remains private by default, with an editable title and visibility. The video list is collapsed by default; count and order are verified after creation, with recovery options revealed only on failure. No separate browser confirmation is required.
