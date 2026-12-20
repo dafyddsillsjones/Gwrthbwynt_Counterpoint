@@ -1,4 +1,4 @@
-# Gwrthbwynt / Counterpoint — v1.2
+# Gwrthbwynt / Counterpoint — v1.2.1
 
 ## Gosod / Install
 
@@ -47,3 +47,7 @@ Removed the permanent playlist creator and OAuth code from the interface. Listen
 
 ## v1.2 — archive-first curating
 Work position counts are calculated from the full indexed order of archive programme rows, only counting specific works indexed without a movement designation and excluding ambiguous repeats. All six possible orders are scored using work-position distributions smoothed by empirical genre frequencies. The selected work may naturally occupy the same position in multiple proposals; there is no forced rotation. The notes expose the actual opening/middle/closing counts. Companion selection prioritises archive co-occurrence, includes a wider archive pool for contrasts and a manually specified list of known female composers, avoids repeated companions/composers within the three proposals, and penalises repetition across the current session. Recording availability does not affect repertoire selection. Random variation within the weighted rankings supports discovery. The number of eligible works is less than the full archive; the archive is not global, gender metadata is limited to identified composers, and geographic/orchestra diversity is not guaranteed. Unresolved recordings must be selected manually or suggested through the optional recording search key. No OAuth or permanent playlists.
+
+## v1.2.1 — bilingual identity
+
+Restored Gwrthbwynt / Counterpoint and the original emblem in the home button; removed the tagline in both languages.
