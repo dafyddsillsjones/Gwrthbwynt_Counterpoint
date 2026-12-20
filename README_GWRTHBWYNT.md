@@ -1,4 +1,4 @@
-# Gwrthbwynt / Counterpoint — v0.9
+# Gwrthbwynt / Counterpoint — v1.0
 
 ## Gosod / Install
 
@@ -38,3 +38,6 @@ The save dialog previews every video (including individual movements). It insert
 
 ## v0.9 — simplified save and home
 The logo is the Home button and returns to the initial programme view without reloading or losing the session authorization or selected recordings. The playlist dialog offers one create action, requesting authorization only when needed. It verifies the selected channel against the configured channel ID / handle before any write. Privacy remains private by default, with an editable title and visibility. The video list is collapsed by default; count and order are verified after creation, with recovery options revealed only on failure. No separate browser confirmation is required.
+
+## v1.0 — central work and flexible order
+The central work appears first, second and third in the three generated programmes; the built-in programmes also vary its placement. Bilingual curatorial notes reflect the proposed order. In Listen, Change order reveals arrows to move complete works (all movements stay together). Restore order returns to the original suggestion. Playback and playlist order follow the edited sequence; the playlist title still identifies the central work, and notes are labelled as describing the original proposal after a manual reorder. The three rules remain at the top of the app.
