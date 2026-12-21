@@ -1,2 +1,3 @@
-// Only the public HTTPS Cloudflare Worker URL goes here. Never put an API key here.
-window.GWRTHBWYNT_RECORDINGS = { endpoint: "" };
+window.GWRTHBWYNT_RECORDINGS = {
+  endpoint: "https://gwrthbwynt.dafyddsjaut.workers.dev/"
+};
