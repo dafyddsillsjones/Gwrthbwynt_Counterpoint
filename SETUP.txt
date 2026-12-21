@@ -1,0 +1,50 @@
+GWRTHBWYNT / COUNTERPOINT – v1.3
+================================
+
+1. WEBSITE (GitHub.com)
+Open the website folder in this ZIP. Upload its CONTENTS to the root of
+https://github.com/dafyddsillsjones/Gwrthbwynt_Counterpoint
+and commit the replacement files. Do not upload the outer website folder.
+The existing archive files and Christmas greeting are retained.
+
+2. AUTOMATIC RECORDINGS (one-time setup, Cloudflare Workers)
+Create a free Worker at https://dash.cloudflare.com/ (Workers & Pages).
+Start with a basic Worker, deploy it, then Edit code. Replace the sample
+code with the contents of cloudflare/worker.js and deploy.
+In the Worker's Settings > Variables and Secrets, add a Secret:
+  Name:  YOUTUBE_API_KEY
+  Value: your Google Cloud YouTube Data API key
+Never commit the key to GitHub or paste it into website code.
+Copy the deployed https://...workers.dev URL. Open it in a browser:
+it should show {"service":"Gwrthbwynt recordings","configured":true}.
+In GitHub.com, edit recording-config.js, inserting the PUBLIC Worker URL
+between the quotation marks after endpoint. Save via Commit changes.
+The URL is not a secret. Once Pages deploys, search for Beethoven 6.
+The website calls the Worker automatically. No key entry by the visitor.
+
+3. IF NOT CONFIGURED YET
+The existing Recording search button still accepts a key for the current
+browser session, for testing only. Otherwise, only locally indexed
+recordings or manually selected recordings are playable.
+
+4. WHAT CHANGED
+- Removed both algorithmic proposal labels.
+- Normalised archive titles, alternate names and numbered works; e.g.
+  MER, LA [THE SEA] can match La Mer or The Sea.
+- Search and details are checked for duration, embedding permission and
+  New Zealand regional restrictions. These are metadata checks, not a
+  guarantee that each recording is a complete or correct performance.
+- For missing companion recordings, one bounded new selection is attempted,
+  retaining the original set unless the new set has more playable programmes.
+  The central work is never silently substituted.
+- The Worker caches results temporarily and restricts API use to recording
+  searches. Origin checks aren't authentication; a determined caller could
+  still consume the public service's YouTube quota. Stop or disable the
+  service if unexpected use occurs. The Google API key must be restricted
+  to YouTube Data API v3. No paid plan is required for normal small usage.
+
+5. VALIDATION
+JavaScript syntax, title matching, rejection of wrong works, durations,
+regional flags, and Worker responses/cache were tested using mock data.
+The Worker has NOT been deployed to your account, and live API calls and
+actual YouTube playback have not yet been verified for this version.
