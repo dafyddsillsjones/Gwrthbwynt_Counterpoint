@@ -77,6 +77,8 @@ dialog details input{width:100%;margin:5px 0}
 header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;padding-bottom:7px}
 .christmas-greeting{grid-column:1/-1;background:var(--green);color:#f5db9c;text-align:center;padding:5px 8px;font:700 14px/1.35 var(--sans);letter-spacing:.02em}
 @media(max-width:600px){.christmas-greeting{font-size:12px}}
+
+.type:empty{display:none}
 </style>
 </head>
 <body>
@@ -94,6 +96,7 @@ header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;paddin
 <dialog id="recordDialog"><div class="dialog-top"><h2 id="recordTitle"></h2><button class="secondary" id="closeRecord" aria-label="Close / Cau">×</button></div><p class="hint" data-text="recordHint"></p><a class="primary" id="recordSearch" target="_blank" rel="noopener noreferrer" data-text="publicSearch"></a><label for="recordInput" data-text="pasteVideo"></label><div class="generate-row"><input id="recordInput" placeholder="https://www.youtube.com/watch?v=..."><button class="primary" id="saveVideo" data-text="useVideo"></button></div><details><summary data-text="apiSettings"></summary><label for="ytKey" data-text="apiKey"></label><input type="password" id="ytKey" autocomplete="off"><p class="hint" data-text="keyHint"></p><button class="secondary" id="findVideos" data-text="findVideos"></button></details><div id="recordResults"></div><p id="recordStatus" class="status" role="status"></p></dialog>
 <dialog id="apiDialog"><div class="dialog-top"><h2 data-text="autoSettings"></h2><button class="secondary" id="closeApi" aria-label="Close / Cau">×</button></div><p data-text="autoExplain"></p><label for="autoKey" data-text="apiKey"></label><input id="autoKey" type="password" autocomplete="off" style="width:100%;padding:8px;margin:8px 0"><p class="hint" data-text="keyHint"></p><button class="primary" id="enableAuto" data-text="enableAuto"></button><p class="hint"><a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener noreferrer" data-text="getKey"></a></p></dialog>
 <script src="nyphil-index.js"></script>
+<script src="recording-config.js"></script>
 <script>
 const works={
  petr1911:{composer:"Igor Stravinsky",title:"Petrushka (1911)",video:"33c0D5FmbIM",performer:"Paris Conservatoire Orchestra · Pierre Monteux (1956 · audio)",country:"Russia"},
@@ -293,7 +296,7 @@ function profileText(id,langCode){
  const p=profileFor(id);
  return catalogName(id)+": "+p.join(" / ")+(p.some(Boolean)?"":" ("+(langCode==="cy"?"dim tystiolaeth safle":"no position evidence")+")");
 }
-function generateFor(id){
+function generateFor(id,excluded=new Set()){
  buildPositionProfiles();
  const a=makeWork(id),aw=catalog.works[id];
  if(knownWoman(id))works[a].woman=true;
@@ -301,11 +304,14 @@ function generateFor(id){
  const counts=neighbourCounts(id),all=Object.keys(catalog.works).filter(eligibleCompanion),women=all.filter(knownWoman);
  const used=new Set([id]),usedComposers=new Set([composerOf(id)]),usedKeys=new Set([a]),made=[],evidence=[],priorAnchorPositions=[0,0,0];
  const jitter=new Map(all.map(k=>[k,Math.random()*2.2]));
+ const playableCache=new Map();
+ function playable(k){if(!playableCache.has(k)){const existing=lookupCurated(k)||"ny_"+k;playableCache.set(k,Boolean(works[existing]&&videos(existing).length))}return playableCache.get(k)}
+
  const rank=(k,c,other=null)=> Math.log1p(c||0)*4 +(archiveGenre.get(k)!==archiveGenre.get(id)?1.2:0)
    -(recentWorks.get(k)||0)*5 -(recentComposers.get(composerOf(k))||0)*2.2
-   -Math.log1p(profileFor(k).reduce((a,b)=>a+b,0))*.27 +(jitter.get(k)||0)
+   -Math.log1p(profileFor(k).reduce((a,b)=>a+b,0))*.27 +(jitter.get(k)||0)+(playable(k)?4:0)
    +(other&&archiveGenre.get(k)!==archiveGenre.get(other)?1:0);
- const available=k=>!used.has(k)&&!usedComposers.has(composerOf(k))&&eligibleCompanion(k);
+ const available=k=>!excluded.has(k)&&!used.has(k)&&!usedComposers.has(composerOf(k))&&eligibleCompanion(k);
  function mark(id,key){used.add(id);usedComposers.add(composerOf(id));usedKeys.add(key);recentWorks.set(id,(recentWorks.get(id)||0)+1);let c=composerOf(id);recentComposers.set(c,(recentComposers.get(c)||0)+1)}
  // Prefer documented companions, but never filter or score by video availability.
  // The broader archive supplies contrasts when direct evidence is sparse or repetitious.
@@ -353,13 +359,13 @@ function generateFor(id){
   const cyEnd=" Mae’r drefn yn dilyn tebygolrwydd safle hanesyddol, gyda blaenoriaeth genre pan fo tystiolaeth yn brin. Rhagdybiaeth guradurol yw hon, nid dadansoddiad sgôr. Mae’r archif NY Philharmonic yn un ffynhonnell; nid yw gwledydd a cherddorfeydd gwahanol wedi’u gwirio eto.";
   const enEnd=" Order follows historical position probabilities, with a genre prior when evidence is sparse. This is a curatorial hypothesis, not score analysis. The NY Philharmonic archive is a single source; geographic and orchestra diversity is not yet verified.";
   const intro=tracks.map(k=>works[k].composer).join(" · "),key="auto_"+i;
-  programs[key]={title:title[0],type:"Cynnig algorithmig",intro,tracks,centralWork:a,source:sources,note:cyClaim+cyEvidence+cyPositions+cyEnd};
-  enPrograms[key]={title:title[1],type:"Algorithmic proposal",intro,note:enClaim+enEvidence+enPositions+enEnd};
+  programs[key]={title:title[0],type:"",intro,tracks,centralWork:a,source:sources,note:cyClaim+cyEvidence+cyPositions+cyEnd};
+  enPrograms[key]={title:title[1],type:"",intro,note:enClaim+enEvidence+enPositions+enEnd};
   originalOrders.delete(key);made.push(key);
  }
  if(!evidence.length&&concerts.length){evidenceRow(concerts[0],0,"anchor");}
  if(!evidence.length){archive.ny_empty={title:"New York Philharmonic · CC0",detail:bi("Dim cynsail penodol wedi’i ganfod.","No specific precedent found."),url:catalog.source};evidence.push("ny_empty")}
- anchors.x={programs:made,archive:evidence,work:a,label:catalogName(id)};
+ anchors.x={programs:made,archive:evidence,work:a,archiveId:id,label:catalogName(id)};
  stopPlayback();anchor="x";current=null;loadedTrack=null;programIndex=0;archiveIndex=0;$("video").replaceChildren();renderLanguage();showPage("programmes");
  $("genStatus").textContent=bi("Cynhyrchwyd ","Generated ")+made.length+bi(" rhaglen newydd o’r archif. Dewisir recordiadau ar wahân."," new archive proposals. Recordings are selected separately.");
 }
@@ -368,43 +374,124 @@ async function submitWork(){if(!$("newWork").value.trim())return;$("generate").d
  if(ids.length>1&&!exact){let top=ids[0];$("newWork").value=catalogName(top);displaySuggestions();$("genStatus").textContent=bi("Cyfatebiaeth orau: cadarnha drwy glicio Creu eto, neu ddewis gwaith arall.","Best match: click Generate again to confirm, or choose another work.");return}
  generateFor(id);await resolveGenerated()}catch(e){console.error(e);$("genStatus").textContent=bi("Methodd creu rhaglenni. Ceisia eto.","Programme generation failed. Try again.")}finally{$("generate").disabled=false}}
 function missingKeys(){return anchor==="x"?[...new Set(anchors.x.programs.flatMap(k=>programs[k].tracks))].filter(k=>!videos(k).length):[]}
-function matchesCandidate(k,item){
- let w=works[k], title=norm(item.snippet?.title||""), name=norm(w.composer).split(" ").pop();
- // Require composer and distinctive work tokens; never guess conflicting editions or movement-only uploads.
- if(!title.split(" ").includes(name)||/\b(excerpt|extract|trailer|rehearsal|analysis|reaction|tutorial|movement|satz|part [1-9]|highlights|arrangement|shorts)\b/.test(title))return false;
- let wanted=norm(w.title), numbers=[...wanted.matchAll(/(?:no|version|op|k) (\d+)|\b(19\d\d) version/g)].map(m=>m[1]||m[2]);
- if(numbers.some(n=>!title.split(" ").includes(n)))return false;
- let tokens=wanted.split(" ").filter(t=>t.length>2&&!["the","and","minor","major","version","fantasy","overture","symphony","concerto","orchestra","for","with"].includes(t)&&!/^\d+$/.test(t));
- if(tokens.length)return tokens.every(t=>title.split(" ").includes(t));
- return /\b(symphony|sinfonie|symphonie|concerto|konzert)\b/.test(title)&&numbers.length>0;
+// Public configuration contains only a Worker URL, never an API key.
+const recordingEndpoint=()=>{try{const u=new URL(window.GWRTHBWYNT_RECORDINGS?.endpoint||'');return u.protocol==='https:'?u.href:''}catch{return ''}};
+const searchAvailable=()=>Boolean(recordingEndpoint()||youtubeKey);
+function cleanTitle(s){
+ return String(s).replace(/,\s*(la|le|les|l['’]|the|der|die|das|il|lo|i|gli|el|los|las)\b/i,(_,a)=>'@@'+a).replace(/^([^@]+)@@([^\s,\[\]()]+)/,(_,a,b)=>b+' '+a).replace(/\s+/g,' ').trim();
 }
-async function resolveGenerated(){
- let missing=missingKeys();if(!missing.length){$("genStatus").textContent=bi("Recordiadau barod i wrando.","Recordings ready to listen.");return}
- if(!youtubeKey){$("genStatus").textContent=bi("Mae "+missing.length+" gwaith angen recordiad. Dewisa recordiadau neu galluoga chwilio awtomatig.",""+missing.length+" works need recordings. Choose recordings or enable automatic search.");return}
- $("genStatus").textContent=bi("Yn chwilio YouTube am recordiadau…","Finding recordings on YouTube…");
- let failed=0;
- for(let k of missing){
- try{let w=works[k],q=new URLSearchParams({part:"snippet",type:"video",videoEmbeddable:"true",videoSyndicated:"true",maxResults:"8",q:w.composer+" "+w.title+" complete orchestral performance",key:youtubeKey});
- let r=await fetch("https://www.googleapis.com/youtube/v3/search?"+q);if(!r.ok){failed++;break}let data=await r.json();
- let choices=(data.items||[]).filter(x=>/^[A-Za-z0-9_-]{11}$/.test(x.id?.videoId||"")&&matchesCandidate(k,x));
- if(!choices.length)continue;
- let p=new URLSearchParams({part:"contentDetails,status",id:choices.map(x=>x.id.videoId).join(","),key:youtubeKey});
- let vr=await fetch("https://www.googleapis.com/youtube/v3/videos?"+p);if(!vr.ok){failed++;break}
- let vd=await vr.json(),min=/symphony|concerto|petrushka/i.test(w.title)?12:3;
- let valid=(vd.items||[]).filter(x=>{let d=x.contentDetails?.duration||"",m=d.match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);return m&&(+ (m[1]||0)*60+ +(m[2]||0)+ +(m[3]||0)/60)>=min&&x.status?.embeddable===true});
- let choice=choices.find(x=>valid.some(v=>v.id===x.id.videoId));
- if(choice){w.video=choice.id.videoId;w.performer="YouTube · "+choice.snippet.channelTitle+" · "+choice.snippet.title+" ["+bi("cynnig heb ei wirio","unverified suggestion")+"]";}
- }catch(e){failed++;break}
+function titleVariants(s){
+ const whole=String(s),main=whole.replace(/\[[^\]]*\]/g,' ').replace(/\([^)]*\)/g,' ').trim();
+ return [...new Set([cleanTitle(main),...Array.from(whole.matchAll(/\[([^\]]+)\]/g),m=>cleanTitle(m[1])),...(main?[]:[cleanTitle(whole)])].filter(Boolean))];
+}
+const family=s=>/\b(symphony|sinfonie|symphonie|sinfonia)\b/.test(s)?'symphony':/\b(concerto|konzert|concert)\b/.test(s)?'concerto':'';
+function workNumbers(s){
+ const n=norm(s),f=family(n),m=n.match(/\b(?:no|nr|number|num)\s*(\d+)\b/)||n.match(/\b(?:symphony|sinfonie|symphonie|sinfonia|concerto|konzert)\s*(\d+)\b/);
+ const op=n.match(/\b(?:op|opus)\s*(\d+)\b/),cat=n.match(/\b(bwv|kv|k|d|hob|rv)\s*(\d+)\b/);
+ return {family:f,no:m?.[1],op:op?.[1],cat:cat?cat[1]+cat[2]:null};
+}
+function matchesCandidate(k,item){
+ const w=works[k], title=norm(item.snippet?.title||''), words=new Set(title.split(' ')), name=norm(w.composer).split(' ').pop();
+ if(!words.has(name)||/\b(excerpt|extract|trailer|rehearsal|analysis|reaction|tutorial|satz|part [1-9]|highlights|arrangement|shorts)\b/.test(title))return false;
+ if(/\b(?:movement|mouvement)\s*(?:[1-9]|i|ii|iii|iv)\b|\b(?:1st|2nd|3rd|4th) movement\b/.test(title))return false;
+ const want=workNumbers(w.title), got=workNumbers(title);
+ if(want.no&&got.no&&want.no!==got.no||want.op&&got.op&&want.op!==got.op||want.cat&&got.cat&&want.cat!==got.cat)return false;
+ if(want.family&&got.family&&want.family!==got.family)return false;
+ if(want.family&&want.no&&got.family===want.family&&got.no===want.no)return true;
+ if(want.family&&want.op&&got.family===want.family&&got.op===want.op)return true;
+ if(want.cat&&got.cat===want.cat)return true;
+ if(want.no&&got.no!==want.no||want.op&&got.op!==want.op)return false;
+ const stop=new Set(['the','and','minor','major','version','fantasy','overture','symphony','concerto','orchestra','for','with','op','opus','no']);
+ return titleVariants(w.title).some(v=>{
+  const tokens=norm(v).split(' ').filter(t=>t.length>2&&!stop.has(t)&&!/^\d+$/.test(t));
+  return tokens.length>0&&tokens.every(t=>words.has(t));
+ });
+}
+function searchQueries(k){
+ const w=works[k], variants=titleVariants(w.title);
+ return [...new Set(variants.slice(0,2).map(v=>w.composer+' '+v+' full performance'))];
+}
+function durationMinutes(d){const m=String(d||'').match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);return m?(+ (m[1]||0)*60+ +(m[2]||0)+ +(m[3]||0)/60):0}
+function plausibleRecording(k,x){
+ const w=works[k],d=x.contentDetails||{},block=d.regionRestriction||{},title=norm(w.title);
+ let min=/\b(symphony|concerto|petrushka|mer la|la mer)\b/.test(title)?12:3;
+ if(/beethoven/.test(norm(w.composer))&&workNumbers(title).no==='6')min=23;
+ return x.status?.embeddable===true&&durationMinutes(d.duration)>=min&&!(block.blocked||[]).includes('NZ')&&(!block.allowed||block.allowed.includes('NZ'));
+}
+async function getRecordingCandidates(query){
+ const ep=recordingEndpoint();
+ if(ep){
+  const u=new URL(ep);u.searchParams.set('q',query);
+  const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw Error('Recording service: '+r.status);
+  return (await r.json()).items||[];
+ }
+ if(!youtubeKey)throw Error('No recording service');
+ const p=new URLSearchParams({part:'snippet',type:'video',videoEmbeddable:'true',videoSyndicated:'true',regionCode:'NZ',maxResults:'12',q:query,key:youtubeKey});
+ const r=await fetch('https://www.googleapis.com/youtube/v3/search?'+p);if(!r.ok)throw Error('YouTube search: '+r.status);
+ const items=((await r.json()).items||[]).filter(x=>/^[A-Za-z0-9_-]{11}$/.test(x.id?.videoId||''));
+ if(!items.length)return [];
+ const v=new URLSearchParams({part:'contentDetails,status',id:items.map(x=>x.id.videoId).join(','),key:youtubeKey});
+ const vr=await fetch('https://www.googleapis.com/youtube/v3/videos?'+v);if(!vr.ok)throw Error('YouTube details: '+vr.status);
+ const details=new Map(((await vr.json()).items||[]).map(x=>[x.id,x]));
+ return items.map(x=>({...x,...details.get(x.id.videoId),id:x.id})).filter(x=>x.status);
+}
+async function resolveGenerated(allowRetry=true){
+ const missing=missingKeys();
+ if(!missing.length){$('genStatus').textContent=bi('Recordiadau barod i wrando.','Recordings ready to listen.');return}
+ if(!searchAvailable()){$('genStatus').textContent=bi('Mae '+missing.length+' gwaith angen recordiad. Dewisa recordiadau neu galluoga chwilio awtomatig.',missing.length+' works need recordings. Choose recordings or enable automatic search.');return}
+ $('genStatus').textContent=bi('Yn chwilio YouTube am recordiadau…','Finding recordings on YouTube…');
+ let failed=false;
+ for(const k of missing){
+  try{
+   const w=works[k];
+   for(const q of searchQueries(k)){
+    const choices=await getRecordingCandidates(q);
+    const choice=choices.find(x=>/^[A-Za-z0-9_-]{11}$/.test(x.id?.videoId||'')&&matchesCandidate(k,x)&&plausibleRecording(k,x));
+    if(choice){w.video=choice.id.videoId;w.performer='YouTube · '+choice.snippet.channelTitle+' · '+choice.snippet.title+' ['+bi('cynnig heb ei wirio','unverified suggestion')+']';break}
+   }
+  }catch(e){console.warn('Recording search failed',e.message);failed=true;break}
  }
  renderCards();if(current&&anchors.x.programs.includes(current))renderSelected();
- let left=missingKeys().length;
- $("genStatus").textContent=left?bi("Mae "+left+" gwaith heb gyfatebiaeth ddibynadwy. "+(failed?"Gwiriwch yr allwedd neu’r cwota.":"Dewiswch recordiad os oes angen."),left+" works have no reliable match. "+(failed?"Check the key or quota.":"Choose a recording if needed.")):bi("Tair rhaglen barod — gwiriwch recordiadau a awgrymwyd.","Three programmes ready — check suggested recordings.");
+ const left=missingKeys().length;
+ // Try one different set of archival companions if the central work is playable.
+ // Keep the original set unless the retry yields more fully playable programmes.
+ if(allowRetry&&!failed&&left&&anchor==='x'&&current===null&&anchors.x.archiveId&&videos(anchors.x.work).length){
+  const oldAnchor=anchors.x;
+  const complete=a=>a.programs.filter(id=>programs[id].tracks.every(k=>videos(k).length)).length;
+  const before=complete(oldAnchor);
+  const excluded=new Set(missingKeys().map(k=>works[k].archiveId).filter(Boolean));
+  if(excluded.size){
+   const old=Object.fromEntries(oldAnchor.programs.map(id=>[id,{p:programs[id],en:enPrograms[id]}]));
+   generateFor(oldAnchor.archiveId,excluded);
+   await resolveGenerated(false);
+   if(anchor==='x'&&current===null&&(anchors.x.programs.length!==oldAnchor.programs.length||complete(anchors.x)<=before)){
+    for(const [id,o] of Object.entries(old)){programs[id]=o.p;enPrograms[id]=o.en}
+    anchors.x=oldAnchor;programIndex=archiveIndex=0;renderLanguage();
+    const remaining=missingKeys().length;
+    $('genStatus').textContent=bi(remaining+' gwaith heb recordiad addas.',remaining+' works still need a suitable recording.');
+   }
+   return;
+  }
+ }
+ $('genStatus').textContent=left?bi('Mae '+left+' gwaith heb gyfatebiaeth ddibynadwy. '+(failed?'Gwiriwch y gwasanaeth neu’r cwota.':'Dewiswch recordiad os oes angen.'),left+' works have no reliable match. '+(failed?'Check the service or quota.':'Choose a recording if needed.')):bi('Recordiadau barod — gwiriwch y cynigion.','Recordings ready — check suggested recordings.');
 }
-function searchUrl(id){return "https://www.youtube.com/results?search_query="+encodeURIComponent(works[id].composer+" "+workTitle(id)+" full performance orchestra")}
+function searchUrl(id){return "https://www.youtube.com/results?search_query="+encodeURIComponent(searchQueries(id)[0]||works[id].composer+" "+workTitle(id)+" full performance orchestra")}
 function parseVideo(value){value=value.trim();if(/^[A-Za-z0-9_-]{11}$/.test(value))return value;try{let u=new URL(value);if(!["https:","http:"].includes(u.protocol))return null;let h=u.hostname.toLowerCase();let id=h==="youtu.be"?u.pathname.split("/")[1]:["www.youtube.com","youtube.com","m.youtube.com","www.youtube-nocookie.com"].includes(h)?(u.searchParams.get("v")||u.pathname.match(/^\/embed\/([^/]+)/)?.[1]):null;return /^[A-Za-z0-9_-]{11}$/.test(id||"")?id:null}catch{return null}}
 function openRecording(id){recordTarget=id;$("recordTitle").textContent=works[id].composer+" — "+workTitle(id);$("recordSearch").href=searchUrl(id);$("recordInput").value="";$("recordResults").replaceChildren();$("recordStatus").textContent="";$("recordDialog").showModal()}
 function setRecording(video,title){if(!recordTarget||!video)return;works[recordTarget].video=video;works[recordTarget].videos=null;works[recordTarget].performer=title||bi("Recordiad a ddewiswyd gan y defnyddiwr","User-selected recording");stopPlayback();loadedTrack=null;$("recordDialog").close();renderCards();renderSelected()}
-async function findYouTube(){youtubeKey=$("ytKey").value.trim();if(!youtubeKey){$("recordStatus").textContent=bi("Rhowch allwedd YouTube Data API, neu defnyddiwch y ddolen chwilio gyhoeddus.","Enter a YouTube Data API key, or use the public search link.");return}let w=works[recordTarget];$("recordStatus").textContent=bi("Yn chwilio YouTube…","Searching YouTube…");$("recordResults").replaceChildren();try{let q=new URLSearchParams({part:"snippet",type:"video",videoEmbeddable:"true",videoSyndicated:"true",maxResults:"6",q:w.composer+" "+workTitle(recordTarget)+" full performance orchestra",key:youtubeKey});let res=await fetch("https://www.googleapis.com/youtube/v3/search?"+q);if(!res.ok)throw Error("HTTP "+res.status);let d=await res.json();for(let item of d.items||[]){let v=item.id.videoId;if(!/^[A-Za-z0-9_-]{11}$/.test(v))continue;let b=document.createElement("button");b.className="secondary result-option";b.type="button";b.textContent=item.snippet.title+" — "+item.snippet.channelTitle;b.onclick=()=>setRecording(v,item.snippet.channelTitle+" · "+item.snippet.title);$("recordResults").append(b)}$("recordStatus").textContent=bi("Gwiriwch enw'r gwaith a bod y perfformiad yn gyflawn cyn dewis.","Check the work and that the performance is complete before selecting.")}catch(e){$("recordStatus").textContent=bi("Methodd y cais YouTube. Gwiriwch gyfyngiadau'r allwedd neu'r cwota. ","YouTube request failed. Check key restrictions or quota. ")+e.message}}
+async function findYouTube(){
+ if($("ytKey").value.trim())youtubeKey=$("ytKey").value.trim();
+ if(!searchAvailable()){$("recordStatus").textContent=bi("Galluoga chwilio recordiadau neu defnyddia’r ddolen chwilio gyhoeddus.","Enable recording search or use the public search link.");return}
+ $("recordStatus").textContent=bi("Yn chwilio YouTube…","Searching YouTube…");$("recordResults").replaceChildren();
+ try{
+  const items=await getRecordingCandidates(searchQueries(recordTarget)[0]);
+  for(const item of items.filter(x=>x.status?.embeddable)){
+   const v=item.id?.videoId;if(!/^[A-Za-z0-9_-]{11}$/.test(v||''))continue;
+   const b=document.createElement("button");b.className="secondary result-option";b.type="button";b.textContent=item.snippet.title+" — "+item.snippet.channelTitle;b.onclick=()=>setRecording(v,item.snippet.channelTitle+" · "+item.snippet.title);$("recordResults").append(b)
+  }
+  $("recordStatus").textContent=bi("Gwiriwch enw'r gwaith a bod y perfformiad yn gyflawn cyn dewis.","Check the work and that the performance is complete before selecting.")
+ }catch(e){$("recordStatus").textContent=bi("Methodd y cais YouTube.","YouTube request failed.")+" "+e.message}
+}
 
 $("newWork").addEventListener("focus",()=>ensureCatalog().then(displaySuggestions).catch(()=>{}));
 $("newWork").addEventListener("input",()=>{if(catalog)displaySuggestions()});
